@@ -8,6 +8,13 @@ logger = logging.getLogger(__name__)
 
 app = Flask(__name__)
 
+@app.after_request
+def add_cors_headers(response):
+    response.headers.add('Access-Control-Allow-Origin', '*')
+    response.headers.add('Access-Control-Allow-Headers', 'Content-Type,Authorization')
+    response.headers.add('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE,OPTIONS')
+    return response
+
 # Native Windows API media key and brightness simulator using ctypes & WMI (highly reliable on Windows)
 if sys.platform == 'win32':
     import ctypes
@@ -76,12 +83,15 @@ def index():
     """Serves the main controller page."""
     return render_template('index.html')
 
-@app.route('/command', methods=['POST'])
+@app.route('/command', methods=['POST', 'OPTIONS'])
 def command():
     """
     Accepts actions: 'playpause', 'nexttrack', 'prevtrack', 'volumeup', 'volumedown', 'brightnessup', 'brightnessdown'.
     Simulates media/system actions accordingly.
     """
+    if request.method == 'OPTIONS':
+        return '', 200
+        
     action = None
     
     # Try parsing action from JSON first, then form data
