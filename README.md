@@ -19,13 +19,14 @@ A premium, high-contrast black-screen mobile web remote controller designed spec
 
 ## 🛠️ Technical Stack
 
-- **Backend**: Python 3, Flask
-- **Frontend**: HTML5, Vanilla CSS3 (Flexible Layout), Javascript ES6 (Fetch API, Touch Listeners)
-- **Windows Integration**: ctypes (user32 library), subprocess (WMI PowerShell bindings)
+- **PC Server (Backend)**: Python 3, Flask
+- **Controller Interface (Frontend)**: HTML5, CSS3, Javascript ES6 (Touch Swipe APIs)
+- **App Compilation Wrapper**: Capacitor JS (Android platform), Gradle Wrapper
+- **Windows system calls**: ctypes (user32 library), subprocess (WMI PowerShell bindings)
 
 ---
 
-## 🚀 Quick Start
+## 🚀 Quick Start (Web Browser Version)
 
 ### 1. Clone & Install
 Clone this repository to your PC and install the server requirements:
@@ -56,13 +57,46 @@ Open the link printed in the console (e.g., `http://192.168.29.97:5000`) in your
 
 ---
 
+## 🤖 Native Android App Compilation (APK)
+
+If you prefer a dedicated native Android application over a browser tab, you can compile the project into an APK. 
+
+The native wrapper features:
+- **Natively Locked Landscape Orientation**: Configured natively at the system level. The app starts in landscape mode automatically without requiring your system auto-rotate setting to be on.
+- **System-level Immersive Fullscreen**: Automatically hides the Android status bar and bottom softkeys at startup.
+
+### How to Build the APK:
+
+#### 1. Setup Build Tools on your PC:
+- Install **Node.js & npm** (required to run Capacitor JS packages).
+- Install **JDK 22** (and verify it is located in `C:\Program Files\Java\jdk-22` or update the path variable inside `build_apk.py`).
+- Install **Android Studio** and the Android SDK.
+
+#### 2. Run the Compile Script:
+Run the build script in your terminal:
+```bash
+python build_apk.py
+```
+The script will automatically:
+- Resolve your PC's current local IP.
+- Configure the frontend fetch endpoints to point directly to your PC.
+- Configure Capacitor to run over `http` origin (`androidScheme: "http"` in `capacitor.config.json`) to bypass Android's WebView Mixed Content checks.
+- Set up Android permissions and build files.
+- Compile and output the file **`RemoteMediaController.apk`** in your project root.
+
+#### 3. Install on your Android Phone:
+Copy the generated APK to your phone, install it, and launch. Make sure your PC server is running (`python app.py`) in the background.
+
+---
+
 ## 🔍 Troubleshooting
 
 ### `TypeError: Failed to fetch` or "Offline" Toast
 This means your smartphone cannot reach your PC's local port.
 1. Double-check that both devices are connected to the **same Wi-Fi network**.
 2. Temporarily **disable mobile data (cellular)** on your phone to prevent iOS/Android from routing local traffic through LTE/5G.
-3. Re-verify that your Windows Wi-Fi profile is set to **Private** (Step 2 above).
+3. Re-verify that your Windows Wi-Fi profile is set to **Private** (Step 2 under Quick Start).
+4. **For the App version**: Ensure the app was compiled using the correct PC IP. If your PC's IP address changes (e.g., router lease renewal), you must re-run `python build_apk.py` to compile an updated APK with the new IP address.
 
 ### Media Keys Not Triggering Play/Pause
 If the console logs show successful clicks (`200 OK`) but nothing happens on the PC:
