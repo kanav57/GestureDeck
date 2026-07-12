@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Remote Media Controller</title>
+    
+    <!-- Mobile Web App Capable Meta Tags (For Hiding Browser Address Bar / Search Bar) -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+
+
+
+    <!-- Prevent caching on mobile browsers -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #000000;
+            --btn-bg: transparent;
+            --btn-text: #ffffff;
+            --text-muted: #8e8e93;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        /* Horizontal Layout container */
+        main {
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: center;
+            gap: 4rem; /* Wide horizontal gap */
+            width: 100%;
+            max-width: 600px;
+            transform: translateY(3vh); /* Pulled down slightly below center for thumb comfort */
+        }
+
+        /* Transparent, Borderless Buttons */
+        .control-btn {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 30vw;
+            height: 30vw;
+            max-width: 180px;
+            max-height: 180px;
+            min-width: 100px;
+            min-height: 100px;
+            border-radius: 50%;
+            border: none;
+            background-color: var(--btn-bg);
+            color: var(--btn-text);
+            cursor: pointer;
+            outline: none;
+            transition: transform 0.15s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.15s;
+        }
+
+        /* Icons */
+        .icon {
+            font-size: 5.8rem; /* Made icons noticeably larger */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Responsive adjustments for very small screens */
+        @media (max-width: 380px) {
+            main {
+                gap: 2.2rem;
+                transform: translateY(2vh);
+            }
+            .control-btn {
+                min-width: 90px;
+                min-height: 90px;
+            }
+            .icon {
+                font-size: 4.2rem;
+            }
+        }
+
+        /* Hover effect on pointer-based screens */
+        @media (hover: hover) {
+            .control-btn:hover {
+                transform: scale(1.08);
+                opacity: 0.85;
+            }
+        }
+
+        /* Active/Pressed state (vibe feedback visual action) */
+        .control-btn:active {
+            transform: scale(0.9) !important;
+            opacity: 0.5;
+            transition: transform 0.05s ease-out;
+        }
+
+        /* Premium Minimal HUD Toast (Black and White Theme) */
+        .toast {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translate(-50%, 40px);
+            background: #ffffff;
+            color: #000000;
+            padding: 0.8rem 1.6rem;
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 100;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        .toast-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #000000;
+        }
+
+        .toast-message {
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+    </style>
+</head>
+<body>
+    <main>
+        <!-- Horizontal Arrangement of massive white buttons -->
+        <button class="control-btn btn-prev" onclick="sendCommand('prevtrack', 'Previous')">
+            <span class="icon">⏮</span>
+        </button>
+
+        <button class="control-btn btn-play" onclick="sendCommand('playpause', 'Play/Pause')">
+            <span class="icon">⏯</span>
+        </button>
+
+        <button class="control-btn btn-next" onclick="sendCommand('nexttrack', 'Next')">
+            <span class="icon">⏭</span>
+        </button>
+
+        <!-- Minimal toast banner -->
+        <div id="toast" class="toast">
+            <span class="toast-indicator"></span>
+            <span id="toast-message" class="toast-message">Command Sent</span>
+        </div>
+    </main>
+
+    <script>
+        // Automatically unregister any cached service workers to prevent POST interception issues
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function(registrations) {
+                for (let registration of registrations) {
+                    registration.unregister().then(function(success) {
+                        if (success) {
+                            console.log('Unregistered stale service worker.');
+                            window.location.reload();
+                        }
+                    });
+                }
+            });
+        }
+
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toast-message');
+        let toastTimeout;
+
+        function showToast(message) {
+            clearTimeout(toastTimeout);
+            toastMessage.textContent = message;
+            toast.classList.add('show');
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 1500);
+        }
+
+        let wakeLock = null;
+
+        // Request a Screen Wake Lock to prevent the screen from sleep/lockout
+        async function requestWakeLock() {
+            if ('wakeLock' in navigator) {
+                try {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    console.log('Screen Wake Lock is active.');
+                } catch (err) {
+                    console.warn(`Wake Lock failed: ${err.name}, ${err.message}`);
+                }
+            }
+        }
+
+        // Request wake lock on load
+        window.addEventListener('load', requestWakeLock);
+
+        // Re-request wake lock when app is brought back from background
+        document.addEventListener('visibilitychange', async () => {
+            if (wakeLock !== null && document.visibilityState === 'visible') {
+                requestWakeLock();
+            }
+        });
+
+        let hasInteracted = false;
+
+        function enableFullScreenAndWakeLock() {
+            if (!hasInteracted) {
+                const docEl = document.documentElement;
+                
+                // Trigger HTML5 Fullscreen mode (hides browser search bar / top bar)
+                if (docEl.requestFullscreen) {
+                    docEl.requestFullscreen().catch(err => console.warn(err));
+                } else if (docEl.webkitRequestFullscreen) { /* iOS Safari fallback */
+                    docEl.webkitRequestFullscreen().catch(err => console.warn(err));
+                }
+                
+                requestWakeLock();
+                hasInteracted = true;
+            }
+        }
+
+        // --- INVISIBLE TOUCH GESTURES (LEFT: BRIGHTNESS, RIGHT: VOLUME) ---
+        let startX = 0;
+        let startY = 0;
+        let lastTriggerY = 0;
+        let isRightZone = false;
+        let isSwiping = false;
+
+        document.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) {
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+                lastTriggerY = startY;
+                isRightZone = startX >= (window.innerWidth / 2);
+                isSwiping = false;
+            }
+        }, { passive: true });
+
+        document.addEventListener('touchmove', (e) => {
+            if (e.touches.length === 1) {
+                let currentY = e.touches[0].clientY;
+                let deltaY = currentY - lastTriggerY;
+                
+                // Lock into swipe state if vertical travel exceeds threshold
+                if (Math.abs(currentY - startY) > 12) {
+                    isSwiping = true;
+                }
+
+                if (isSwiping) {
+                    let stepThreshold = 35; // Pixels needed to change by 1 step
+                    if (Math.abs(deltaY) >= stepThreshold) {
+                        let isUp = deltaY < 0; // Negative delta means moving up
+                        let action = "";
+                        let friendly = "";
+
+                        if (isRightZone) {
+                            action = isUp ? 'volumeup' : 'volumedown';
+                            friendly = isUp ? '🔊 Volume Up' : '🔉 Volume Down';
+                        } else {
+                            action = isUp ? 'brightnessup' : 'brightnessdown';
+                            friendly = isUp ? '☀️ Brightness Up' : '🌙 Brightness Down';
+                        }
+
+                        // Send the command asynchronously
+                        sendCommand(action, friendly);
+                        
+                        // Set current position as the new baseline
+                        lastTriggerY = currentY;
+                    }
+
+                    // Cancel native browser drag gestures (pull-to-refresh, scrolling)
+                    if (e.cancelable) {
+                        e.preventDefault();
+                    }
+                }
+            }
+        }, { passive: false });
+
+        function sendCommand(action, friendlyName) {
+            // Activate Fullscreen and Wake Lock on first interaction
+            enableFullScreenAndWakeLock();
+
+            // Tactile vibrator feedback
+            if (navigator.vibrate) {
+                try {
+                    navigator.vibrate(50);
+                } catch (e) {
+                    console.log("Vibration API blocked or not supported: ", e);
+                }
+            }
+
+            // POST to control endpoint asynchronously
+            fetch('/command', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ action: action })
+            })
+            .then(res => {
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+                return res.json();
+            })
+            .then(data => {
+                if (data.status === 'success') {
+                    showToast(friendlyName);
+                } else {
+                    showToast('Error');
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                showToast('Offline');
+            });
+        }
+    </script>
+</body>
+</html>

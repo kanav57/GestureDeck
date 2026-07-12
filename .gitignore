@@ -1,0 +1,30 @@
+# Python bytecode & cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+
+# IDE configurations
+.vscode/
+.idea/
+
+# Local/IDE agents folders
+.agents/
+.gemini/
+
+# Build Residue
+app_build/
+app-debug.apk
+RemoteMediaController.apk
+
+# Logs & Temp files
+*.log
+scratch/
+tmp/
