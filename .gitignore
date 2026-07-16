@@ -22,7 +22,7 @@ ENV/
 # Build Residue
 app_build/
 app-debug.apk
-RemoteMediaController.apk
+GestureDeck.apk
 
 # Logs & Temp files
 *.log

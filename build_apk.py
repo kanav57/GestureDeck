@@ -96,7 +96,7 @@ def build_apk():
     
     # 3. Create Capacitor project config
     print("Initializing Capacitor project structure...")
-    subprocess.run('npx cap init "Remote Media" "com.remotemedia.app" --web-dir=www', shell=True, cwd=build_dir, check=True)
+    subprocess.run('npx cap init "GestureDeck" "com.gesturedeck.app" --web-dir=www', shell=True, cwd=build_dir, check=True)
     
     # Write custom configuration with androidScheme set to http to avoid Mixed Content (HTTPS -> HTTP) blocks
     config_path = os.path.join(build_dir, 'capacitor.config.json')
@@ -153,9 +153,9 @@ def build_apk():
             
     # 6. Override MainActivity.java to enforce hardware-level immersive fullscreen
     print("Configuring MainActivity Java class for immersive fullscreen...")
-    java_path = os.path.join(build_dir, 'android', 'app', 'src', 'main', 'java', 'com', 'remotemedia', 'app', 'MainActivity.java')
+    java_path = os.path.join(build_dir, 'android', 'app', 'src', 'main', 'java', 'com', 'gesturedeck', 'app', 'MainActivity.java')
     if os.path.exists(java_path):
-        java_code = """package com.remotemedia.app;
+        java_code = """package com.gesturedeck.app;
 
 import android.os.Bundle;
 import android.view.View;
@@ -198,7 +198,7 @@ public class MainActivity extends BridgeActivity {
     
     # 10. Extract completed APK to project root
     apk_src = os.path.join(build_dir, 'android', 'app', 'build', 'outputs', 'apk', 'debug', 'app-debug.apk')
-    apk_dest = 'RemoteMediaController.apk'
+    apk_dest = 'GestureDeck.apk'
     
     if os.path.exists(apk_src):
         shutil.copy(apk_src, apk_dest)

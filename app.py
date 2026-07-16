@@ -118,6 +118,6 @@ def command():
         return jsonify({'status': 'error', 'message': f'System error: {str(e)}'}), 500
 
 if __name__ == '__main__':
-    logger.info("Starting Remote Media Player backend server on port 5000...")
+    logger.info("Starting GestureDeck backend server on port 5000...")
     # Bind to 0.0.0.0 to allow connection from external devices like smartphones
     app.run(host='0.0.0.0', port=5000, debug=True)

@@ -1,4 +1,4 @@
-# 📱 Remote Media Controller
+# 📱 GestureDeck
 
 A premium, high-contrast black-screen mobile web remote controller designed specifically for Windows PCs. It lets you control media playback, system volume, and screen brightness from any smartphone on the same Wi-Fi network without looking at your screen, utilizing large tactical controls and invisible touch gestures.
 
@@ -31,8 +31,8 @@ A premium, high-contrast black-screen mobile web remote controller designed spec
 ### 1. Clone & Install
 Clone this repository to your PC and install the server requirements:
 ```bash
-git clone https://github.com/yourusername/remote-media-player.git
-cd remote-media-player
+git clone https://github.com/kanav57/GestureDeck.git
+cd GestureDeck
 pip install -r requirements.txt
 ```
 
@@ -82,7 +82,7 @@ The script will automatically:
 - Configure the frontend fetch endpoints to point directly to your PC.
 - Configure Capacitor to run over `http` origin (`androidScheme: "http"` in `capacitor.config.json`) to bypass Android's WebView Mixed Content checks.
 - Set up Android permissions and build files.
-- Compile and output the file **`RemoteMediaController.apk`** in your project root.
+- Compile and output the file **`GestureDeck.apk`** in your project root.
 
 #### 3. Install on your Android Phone:
 Copy the generated APK to your phone, install it, and launch. Make sure your PC server is running (`python app.py`) in the background.
